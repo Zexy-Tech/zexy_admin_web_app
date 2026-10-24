@@ -8,6 +8,7 @@ export interface User {
   city?: string | null;
   state?: string | null;
   country?: string | null;
+  gender?: string | null;
   avatar: string | null;
   role: 'creator' | 'fan' | 'admin';
   is_active: boolean;
@@ -21,6 +22,7 @@ export interface User {
 
 export interface UserDetail extends User {
   category: string | null;
+  niche?: string | null;
   onboarding_step: number;
   onboarding_completed_at: string | null;
   terms_accepted_at: string | null;
@@ -40,6 +42,7 @@ export interface UserDetail extends User {
 const normalizeUser = (user: any): User => ({
   ...user,
   last_login_at: user.last_login_at ?? user.last_login_on ?? null,
+  gender: user.gender ?? user.sex ?? null,
 });
 
 const normalizeUserDetail = (user: any): UserDetail => ({

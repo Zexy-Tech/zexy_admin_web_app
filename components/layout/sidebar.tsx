@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Megaphone, Users, Video, Heart } from 'lucide-react';
+import { LayoutDashboard, Megaphone, Users, Video, Heart, Crown } from 'lucide-react';
 import { Logo } from '@/components/logo';
 import { cn } from '@/lib/utils';
 
@@ -11,6 +11,7 @@ const navigation = [
   { name: 'Notification', href: '/notification_list', icon: Megaphone },
   { name: 'Creators', href: '/creators', icon: Video },
   { name: 'Fans', href: '/fans', icon: Heart },
+  { name: 'Zexy Plan', href: '/zexy-plan', icon: Crown },
 ];
 
 export function Sidebar() {
