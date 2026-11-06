@@ -1,41 +1,42 @@
 import { apiClient } from './client';
 
-export interface OTPSendRequest {
-  mobile: string;
+// Unified auth (same endpoints as the fan + creator apps). Admins: login only, no sign-up.
+export interface TokenData {
+  access_token: string;
+  refresh_token: string;
+  session_token: string;
+  token_type: string;
+  role?: string;
 }
 
-export interface OTPSendResponse {
+interface Envelope<T> {
   success: boolean;
-  data: {
-    status: string;
-    message: string;
-  };
-}
-
-export interface OTPVerifyRequest {
-  mobile: string;
-  otp: string;
-}
-
-export interface OTPVerifyResponse {
-  success: boolean;
-  data: {
-    access_token: string;
-    refresh_token: string;
-    token_type: string;
-  };
+  data: T;
 }
 
 export const authApi = {
-  sendOTP: async (data: OTPSendRequest): Promise<OTPSendResponse> => {
-    const response = await apiClient.post('/api/v1/admin/auth/otp/send', data);
-    // API wraps response in { success, data, error, meta }
-    return response.data;
+  identify: async (username: string): Promise<{ exists: boolean; message: string }> => {
+    const res = await apiClient.post<Envelope<{ exists: boolean; message: string }>>(
+      '/api/v1/auth/identify',
+      { username, app: 'admin' }
+    );
+    return res.data.data;
   },
 
-  verifyOTP: async (data: OTPVerifyRequest): Promise<OTPVerifyResponse> => {
-    const response = await apiClient.post('/api/v1/admin/auth/otp/verify', data);
-    // API wraps response in { success, data, error, meta }
-    return response.data;
+  login: async (username: string, pin: string): Promise<TokenData> => {
+    const res = await apiClient.post<Envelope<TokenData>>('/api/v1/auth/login', {
+      username,
+      pin,
+      app: 'admin',
+      device_name: 'Admin Web',
+    });
+    return res.data.data;
   },
 };
+
+/** API errors arrive flat as "AUTH_029 - 401 - Incorrect username or PIN": show only the text. */
+export function apiErrorMessage(error: any, fallback: string): string {
+  const flat: string | undefined = error?.response?.data?.message;
+  if (flat) return flat.split(' - ').slice(2).join(' - ') || flat;
+  return error?.response?.data?.error?.message || fallback;
+}

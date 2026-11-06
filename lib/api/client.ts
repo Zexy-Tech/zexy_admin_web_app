@@ -40,6 +40,11 @@ apiClient.interceptors.response.use(
     const errorCode = error.response?.data?.error?.code;
     const status = error.response?.status;
 
+    // Login form errors (wrong password etc.) must not trigger the session-expired redirect.
+    if (String(error.config?.url || '').includes('/api/v1/auth/')) {
+      return Promise.reject(error);
+    }
+
     // Check for authentication errors that require logout
     const shouldLogout = 
       status === 401 || 
