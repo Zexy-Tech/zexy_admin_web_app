@@ -1,5 +1,6 @@
 'use client';
 
+import { apiErrorMessage } from '@/lib/api/auth';
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -39,16 +40,6 @@ export default function CreateCreatorPage() {
     setFormData((prev) => ({ ...prev, [field]: value }));
   };
 
-  const clearSection = (fields: Array<keyof CreatorFormData>) => {
-    setFormData((prev) => {
-      const updated = { ...prev };
-      fields.forEach((field) => {
-        updated[field] = '';
-      });
-      return updated;
-    });
-  };
-
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setIsLoading(true);
@@ -72,8 +63,8 @@ export default function CreateCreatorPage() {
       const created = await usersApi.createCreator(payload);
       toast.success('Creator created successfully');
       router.push(`/creators/${created.id}`);
-    } catch (error: any) {
-      toast.error(error.response?.data?.error?.message || 'Failed to create creator');
+    } catch (error) {
+      toast.error(apiErrorMessage(error, 'Failed to create creator'));
     } finally {
       setIsLoading(false);
     }

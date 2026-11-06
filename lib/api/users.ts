@@ -39,13 +39,15 @@ export interface UserDetail extends User {
   updated_by_name?: string | null;
 }
 
-const normalizeUser = (user: any): User => ({
+type RawUser<T> = T & { last_login_on?: string | null; sex?: string | null };
+
+const normalizeUser = (user: RawUser<User>): User => ({
   ...user,
   last_login_at: user.last_login_at ?? user.last_login_on ?? null,
   gender: user.gender ?? user.sex ?? null,
 });
 
-const normalizeUserDetail = (user: any): UserDetail => ({
+const normalizeUserDetail = (user: RawUser<UserDetail>): UserDetail => ({
   ...user,
   last_login_at: user.last_login_at ?? user.last_login_on ?? null,
 });

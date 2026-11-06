@@ -1,4 +1,5 @@
 'use client';
+import { apiErrorMessage } from '@/lib/api/auth';
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -7,7 +8,6 @@ import { User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { usersApi, UserDetail } from '@/lib/api/users';
-import { getDummyCreatorById } from '@/lib/mock/creators';
 import { toast } from 'sonner';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
@@ -17,29 +17,25 @@ export default function CreatorDetailPage() {
   const [creator, setCreator] = useState<UserDetail | null>(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    if (params.id) {
-      fetchCreator(Number(params.id));
-    }
-  }, [params.id]);
 
   const fetchCreator = async (id: number) => {
     try {
       setLoading(true);
       const data = await usersApi.getCreatorDetail(id);
       setCreator(data);
-    } catch (error: any) {
-      const fallbackCreator = getDummyCreatorById(id);
-      if (fallbackCreator) {
-        setCreator(fallbackCreator);
-      } else {
-        toast.error(error.response?.data?.error?.message || 'Failed to load creator details');
-        router.push('/creators');
-      }
+    } catch (error) {
+      toast.error(apiErrorMessage(error, 'Failed to load creator details'));
+      router.push('/creators');
     } finally {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    if (params.id) {
+      fetchCreator(Number(params.id));
+    }
+  }, [params.id]);
 
   if (loading) {
     return <div className="py-12 text-center text-muted-foreground">Loading creator details...</div>;

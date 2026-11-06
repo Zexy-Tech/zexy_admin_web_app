@@ -1,5 +1,6 @@
 'use client';
 
+import { apiErrorMessage } from '@/lib/api/auth';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
@@ -8,7 +9,6 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { CreatorPayload, CreatorUpdatePayload, usersApi } from '@/lib/api/users';
-import { getDummyCreatorById } from '@/lib/mock/creators';
 import { toast } from 'sonner';
 
 type CreatorFormData = CreatorPayload & {
@@ -37,9 +37,6 @@ export default function EditCreatorPage() {
   const [isActive, setIsActive] = useState(true);
   const [role, setRole] = useState<'creator' | 'fan' | 'admin'>('creator');
 
-  useEffect(() => {
-    if (params.id) fetchCreator(Number(params.id));
-  }, [params.id]);
 
   const fetchCreator = async (id: number) => {
     try {
@@ -60,45 +57,20 @@ export default function EditCreatorPage() {
         state: creator.state || '',
         country: creator.country || '',
       });
-    } catch (error: any) {
-      const fallbackCreator = getDummyCreatorById(id);
-      if (!fallbackCreator) {
-        toast.error(error.response?.data?.error?.message || 'Failed to load creator details');
-        router.push('/creators');
-        return;
-      }
-      setCreatorName(fallbackCreator.name || '');
-      setAvatar(fallbackCreator.avatar || '');
-      setNiche(fallbackCreator.niche || '');
-      setIsActive(fallbackCreator.is_active);
-      setRole(fallbackCreator.role);
-      setFormData({
-        mobile: fallbackCreator.mobile || '',
-        username: fallbackCreator.username || '',
-        name: fallbackCreator.name || '',
-        gender: fallbackCreator.gender || '',
-        date_of_birth: fallbackCreator.date_of_birth ? fallbackCreator.date_of_birth.split('T')[0] : '',
-        city: fallbackCreator.city || '',
-        state: fallbackCreator.state || '',
-        country: fallbackCreator.country || '',
-      });
+    } catch (error) {
+      toast.error(apiErrorMessage(error, 'Failed to load creator details'));
+      router.push('/creators');
     } finally {
       setInitialLoading(false);
     }
   };
 
+  useEffect(() => {
+    if (params.id) fetchCreator(Number(params.id));
+  }, [params.id]);
+
   const handleChange = (field: keyof CreatorFormData, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
-  };
-
-  const clearSection = (fields: Array<keyof CreatorFormData>) => {
-    setFormData((prev) => {
-      const updated = { ...prev };
-      fields.forEach((field) => {
-        updated[field] = '';
-      });
-      return updated;
-    });
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -122,8 +94,8 @@ export default function EditCreatorPage() {
       await usersApi.updateCreator(Number(params.id), payload);
       toast.success('Creator updated successfully');
       router.push(`/creators/${params.id}`);
-    } catch (error: any) {
-      toast.error(error.response?.data?.error?.message || 'Failed to update creator');
+    } catch (error) {
+      toast.error(apiErrorMessage(error, 'Failed to update creator'));
     } finally {
       setIsLoading(false);
     }

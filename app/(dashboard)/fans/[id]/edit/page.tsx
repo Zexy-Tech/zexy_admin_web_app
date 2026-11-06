@@ -1,5 +1,6 @@
 'use client';
 
+import { apiErrorMessage } from '@/lib/api/auth';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
@@ -8,7 +9,6 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { usersApi, FanPayload } from '@/lib/api/users';
-import { getDummyFanById } from '@/lib/mock/fans';
 import { toast } from 'sonner';
 
 type FanFormData = FanPayload & {
@@ -33,11 +33,6 @@ export default function EditFanPage() {
   const [formData, setFormData] = useState<FanFormData>(emptyForm);
   const [fanName, setFanName] = useState('');
 
-  useEffect(() => {
-    if (params.id) {
-      fetchFan(Number(params.id));
-    }
-  }, [params.id]);
 
   const fetchFan = async (id: number) => {
     try {
@@ -54,42 +49,22 @@ export default function EditFanPage() {
         state: fan.state || '',
         country: fan.country || '',
       });
-    } catch (error: any) {
-      const fallbackFan = getDummyFanById(id);
-      if (!fallbackFan) {
-        toast.error(error.response?.data?.error?.message || 'Failed to load fan details');
-        router.push('/fans');
-        return;
-      }
-
-      setFormData({
-        mobile: fallbackFan.mobile || '',
-        username: fallbackFan.username || '',
-        name: fallbackFan.name || '',
-        gender: fallbackFan.gender || '',
-        date_of_birth: fallbackFan.date_of_birth ? fallbackFan.date_of_birth.split('T')[0] : '',
-        city: fallbackFan.city || '',
-        state: fallbackFan.state || '',
-        country: fallbackFan.country || '',
-      });
-      setFanName(fallbackFan.name || '');
+    } catch (error) {
+      toast.error(apiErrorMessage(error, 'Failed to load fan details'));
+      router.push('/fans');
     } finally {
       setInitialLoading(false);
     }
   };
 
+  useEffect(() => {
+    if (params.id) {
+      fetchFan(Number(params.id));
+    }
+  }, [params.id]);
+
   const handleChange = (field: keyof FanFormData, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
-  };
-
-  const clearSection = (fields: Array<keyof FanFormData>) => {
-    setFormData((prev) => {
-      const updated = { ...prev };
-      fields.forEach((field) => {
-        updated[field] = '';
-      });
-      return updated;
-    });
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -110,8 +85,8 @@ export default function EditFanPage() {
       await usersApi.updateFan(Number(params.id), payload);
       toast.success('Fan updated successfully');
       router.push(`/fans/${params.id}`);
-    } catch (error: any) {
-      toast.error(error.response?.data?.error?.message || 'Failed to update fan');
+    } catch (error) {
+      toast.error(apiErrorMessage(error, 'Failed to update fan'));
     } finally {
       setIsLoading(false);
     }

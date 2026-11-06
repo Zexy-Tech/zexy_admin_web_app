@@ -1,7 +1,6 @@
 'use client';
 
 import { LogOut, User } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,

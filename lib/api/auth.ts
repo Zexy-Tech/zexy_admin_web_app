@@ -35,8 +35,9 @@ export const authApi = {
 };
 
 /** API errors arrive flat as "AUTH_029 - 401 - Incorrect username or PIN": show only the text. */
-export function apiErrorMessage(error: any, fallback: string): string {
-  const flat: string | undefined = error?.response?.data?.message;
+export function apiErrorMessage(error: unknown, fallback: string): string {
+  const data = (error as { response?: { data?: { message?: string; error?: { message?: string } } } })?.response?.data;
+  const flat = data?.message;
   if (flat) return flat.split(' - ').slice(2).join(' - ') || flat;
-  return error?.response?.data?.error?.message || fallback;
+  return data?.error?.message || fallback;
 }

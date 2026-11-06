@@ -1,5 +1,6 @@
 'use client';
 
+import { apiErrorMessage } from '@/lib/api/auth';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -17,14 +18,12 @@ import {
 } from '@/components/ui/table';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
-import { usersApi, User, UserStats } from '@/lib/api/users';
-import { dummyFans } from '@/lib/mock/fans';
+import { usersApi, User } from '@/lib/api/users';
 import { toast } from 'sonner';
 
 export default function FansPage() {
   const router = useRouter();
   const [fans, setFans] = useState<User[]>([]);
-  const [stats, setStats] = useState<UserStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -44,30 +43,19 @@ export default function FansPage() {
         is_active: statusFilter === 'all' ? undefined : statusFilter === 'active',
         include_deleted: false,
       });
-      const users = response.users?.length ? response.users : dummyFans;
-      setFans(users);
-      setTotal(response.users?.length ? response.total : dummyFans.length);
-    } catch (error: any) {
-      toast.error(error.response?.data?.error?.message || 'Failed to load fans');
-      setFans(dummyFans);
-      setTotal(dummyFans.length);
+      setFans(response.users ?? []);
+      setTotal(response.total ?? 0);
+    } catch (error) {
+      toast.error(apiErrorMessage(error, 'Failed to load fans'));
+      setFans([]);
+      setTotal(0);
     } finally {
       setLoading(false);
     }
   };
 
-  const fetchStats = async () => {
-    try {
-      const statsData = await usersApi.getFanStats();
-      setStats(statsData);
-    } catch (error) {
-      console.error('Failed to load stats:', error);
-    }
-  };
-
   useEffect(() => {
     fetchFans();
-    fetchStats();
   }, [page, statusFilter]);
 
   const handleSearch = () => {
@@ -87,9 +75,8 @@ export default function FansPage() {
       await usersApi.deleteFan(fanToDelete);
       toast.success('Fan deleted successfully');
       fetchFans();
-      fetchStats();
-    } catch (error: any) {
-      toast.error(error.response?.data?.error?.message || 'Failed to delete fan');
+    } catch (error) {
+      toast.error(apiErrorMessage(error, 'Failed to delete fan'));
     } finally {
       setDeleteDialogOpen(false);
       setFanToDelete(null);

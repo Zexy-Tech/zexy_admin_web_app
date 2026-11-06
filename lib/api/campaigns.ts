@@ -1,4 +1,17 @@
 import { apiClient } from './client';
+
+/** One row of GET /admin/notifications (older rows use camelCase / first_sent_at). */
+interface RawNotification {
+  notification_id?: string | number;
+  notificationId?: string | number;
+  id?: string | number;
+  title?: string;
+  body?: string;
+  targeted_ids?: number[];
+  sent_date_time?: string;
+  first_sent_at?: string;
+  created_by?: Campaign['created_by'];
+}
 import type { Campaign, CreateCampaignRequest, CampaignsListResponse, CreateNotificationResponse } from '@/types/campaigns';
 
 export const campaignsApi = {
@@ -9,7 +22,7 @@ export const campaignsApi = {
       `/api/v1/admin/notifications?limit=${limit}&offset=${offset}`
     );
     const data = response.data.data;
-    const campaigns = (data.notifications || []).map((item: any, index: number): Campaign => {
+    const campaigns = (data.notifications || []).map((item: RawNotification, index: number): Campaign => {
       const rawId = item.notification_id ?? item.notificationId ?? item.id;
       const notificationId =
         rawId != null && String(rawId).trim() !== '' ? String(rawId) : undefined;

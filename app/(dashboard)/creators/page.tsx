@@ -1,5 +1,6 @@
 'use client';
 
+import { apiErrorMessage } from '@/lib/api/auth';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -18,14 +19,12 @@ import {
 } from '@/components/ui/table';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
-import { usersApi, User, UserStats } from '@/lib/api/users';
-import { dummyCreators } from '@/lib/mock/creators';
+import { usersApi, User } from '@/lib/api/users';
 import { toast } from 'sonner';
 
 export default function CreatorsPage() {
   const router = useRouter();
   const [creators, setCreators] = useState<User[]>([]);
-  const [stats, setStats] = useState<UserStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -44,30 +43,19 @@ export default function CreatorsPage() {
         search: search || undefined,
         is_active: statusFilter === 'all' ? undefined : statusFilter === 'active',
       });
-      const users = response.users?.length ? response.users : dummyCreators;
-      setCreators(users);
-      setTotal(response.users?.length ? response.total : dummyCreators.length);
-    } catch (error: any) {
-      toast.error(error.response?.data?.error?.message || 'Failed to load creators');
-      setCreators(dummyCreators);
-      setTotal(dummyCreators.length);
+      setCreators(response.users ?? []);
+      setTotal(response.total ?? 0);
+    } catch (error) {
+      toast.error(apiErrorMessage(error, 'Failed to load creators'));
+      setCreators([]);
+      setTotal(0);
     } finally {
       setLoading(false);
     }
   };
 
-  const fetchStats = async () => {
-    try {
-      const statsData = await usersApi.getCreatorStats();
-      setStats(statsData);
-    } catch (error) {
-      console.error('Failed to load stats:', error);
-    }
-  };
-
   useEffect(() => {
     fetchCreators();
-    fetchStats();
   }, [page, statusFilter]);
 
   const handleSearch = () => {
@@ -87,9 +75,8 @@ export default function CreatorsPage() {
       await usersApi.deleteCreator(creatorToDelete);
       toast.success('Creator deleted successfully');
       fetchCreators();
-      fetchStats();
-    } catch (error: any) {
-      toast.error(error.response?.data?.error?.message || 'Failed to delete creator');
+    } catch (error) {
+      toast.error(apiErrorMessage(error, 'Failed to delete creator'));
     } finally {
       setDeleteDialogOpen(false);
       setCreatorToDelete(null);

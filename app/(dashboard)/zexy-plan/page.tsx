@@ -1,5 +1,6 @@
 'use client';
 
+import { apiErrorMessage } from '@/lib/api/auth';
 import { useState, useEffect } from 'react';
 import { 
   Crown, 
@@ -57,8 +58,8 @@ export default function ZexyPlanPage() {
       setPlusPrice(data.plus_price_inr.toString());
       setFreePlanLimit(data.free_creator_max_subscriptions.toString());
       setPlusPlanLimit(data.plus_creator_max_subscriptions.toString());
-    } catch (error: any) {
-      toast.error(error.response?.data?.message || error.response?.data?.error?.message || 'Failed to load Zexy Plan settings');
+    } catch (error) {
+      toast.error(apiErrorMessage(error, 'Failed to load Zexy Plan settings'));
     } finally {
       setLoading(false);
     }
@@ -114,8 +115,8 @@ export default function ZexyPlanPage() {
       setPlusPlanLimit(updated.plus_creator_max_subscriptions.toString());
 
       toast.success('Zexy Plan settings updated successfully!');
-    } catch (error: any) {
-      toast.error(error.response?.data?.message || error.response?.data?.error?.message || 'Failed to update Zexy Plan settings');
+    } catch (error) {
+      toast.error(apiErrorMessage(error, 'Failed to update Zexy Plan settings'));
     } finally {
       setSaving(false);
     }

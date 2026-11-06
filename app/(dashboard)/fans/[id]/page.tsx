@@ -1,4 +1,5 @@
 'use client';
+import { apiErrorMessage } from '@/lib/api/auth';
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -8,7 +9,6 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { usersApi, UserDetail } from '@/lib/api/users';
-import { getDummyFanById } from '@/lib/mock/fans';
 import { toast } from 'sonner';
 
 export default function FanDetailPage() {
@@ -17,29 +17,25 @@ export default function FanDetailPage() {
   const [fan, setFan] = useState<UserDetail | null>(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    if (params.id) {
-      fetchFan(Number(params.id));
-    }
-  }, [params.id]);
 
   const fetchFan = async (id: number) => {
     try {
       setLoading(true);
       const data = await usersApi.getFanDetail(id);
       setFan(data);
-    } catch (error: any) {
-      const fallbackFan = getDummyFanById(id);
-      if (fallbackFan) {
-        setFan(fallbackFan);
-      } else {
-        toast.error(error.response?.data?.error?.message || 'Failed to load fan details');
-        router.push('/fans');
-      }
+    } catch (error) {
+      toast.error(apiErrorMessage(error, 'Failed to load fan details'));
+      router.push('/fans');
     } finally {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    if (params.id) {
+      fetchFan(Number(params.id));
+    }
+  }, [params.id]);
 
   if (loading) {
     return <div className="py-12 text-center text-muted-foreground">Loading fan details...</div>;

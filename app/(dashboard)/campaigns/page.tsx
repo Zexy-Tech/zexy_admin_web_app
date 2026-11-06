@@ -1,4 +1,5 @@
 'use client';
+import { apiErrorMessage } from '@/lib/api/auth';
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -46,20 +47,21 @@ export default function CampaignsPage() {
   const [isLoading, setIsLoading] = useState(true);
   const router = useRouter();
 
-  useEffect(() => {
-    fetchCampaigns();
-  }, []);
 
   const fetchCampaigns = async () => {
     try {
       const response = await campaignsApi.list({ limit: 50, offset: 0 });
       setCampaigns(response.campaigns || []);
-    } catch (error: any) {
-      toast.error(error.response?.data?.message || 'Failed to fetch campaigns');
+    } catch (error) {
+      toast.error(apiErrorMessage(error, 'Failed to fetch campaigns'));
     } finally {
       setIsLoading(false);
     }
   };
+
+  useEffect(() => {
+    fetchCampaigns();
+  }, []);
 
   if (isLoading) {
     return (

@@ -1,4 +1,5 @@
 'use client';
+import { apiErrorMessage } from '@/lib/api/auth';
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -29,17 +30,12 @@ export default function CampaignDetailsPage() {
   const [campaign, setCampaign] = useState<Campaign | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  useEffect(() => {
-    if (params.id) {
-      fetchCampaign(params.id as string);
-    }
-  }, [params.id]);
 
   const fetchCampaign = async (id: string) => {
     try {
       const data = await campaignsApi.getById(id);
       setCampaign(data);
-    } catch (error: any) {
+    } catch (error) {
       const fallbackTitle = searchParams.get('title');
       if (fallbackTitle) {
         const targetedIds = (searchParams.get('targeted_ids') || '')
@@ -63,13 +59,19 @@ export default function CampaignDetailsPage() {
           total_records: targetedIds.length,
         });
       } else {
-        toast.error(error.response?.data?.message || 'Failed to fetch campaign');
+        toast.error(apiErrorMessage(error, 'Failed to fetch campaign'));
         router.push('/notification_list');
       }
     } finally {
       setIsLoading(false);
     }
   };
+
+  useEffect(() => {
+    if (params.id) {
+      fetchCampaign(params.id as string);
+    }
+  }, [params.id]);
 
   if (isLoading) {
     return (

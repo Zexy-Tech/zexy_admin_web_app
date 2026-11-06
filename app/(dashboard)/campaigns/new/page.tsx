@@ -1,5 +1,6 @@
 'use client';
 
+import { apiErrorMessage } from '@/lib/api/auth';
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -11,8 +12,6 @@ import { Label } from '@/components/ui/label';
 import { MultiSelect, MultiSelectOption } from '@/components/ui/multi-select';
 import { campaignsApi } from '@/lib/api/campaigns';
 import { usersApi, User } from '@/lib/api/users';
-import { dummyCreators } from '@/lib/mock/creators';
-import { dummyFans } from '@/lib/mock/fans';
 import { toast } from 'sonner';
 
 const DEFAULT_CITIES = ['Mumbai', 'Delhi', 'Bengaluru', 'Pune', 'Hyderabad', 'Chennai', 'Kolkata', 'Ahmedabad'];
@@ -69,19 +68,19 @@ export default function NewCampaignPage() {
         const loadedCreators =
           creatorsRes.status === 'fulfilled' && creatorsRes.value?.users?.length
             ? creatorsRes.value.users
-            : dummyCreators;
+            : [];
 
         const loadedFans =
           fansRes.status === 'fulfilled' && fansRes.value?.users?.length
             ? fansRes.value.users
-            : dummyFans;
+            : [];
 
         setCreators(loadedCreators);
         setFans(loadedFans);
       } catch {
         if (!isMounted) return;
-        setCreators(dummyCreators);
-        setFans(dummyFans);
+        setCreators([]);
+        setFans([]);
       } finally {
         if (isMounted) setIsLoadingUsers(false);
       }
@@ -305,8 +304,8 @@ export default function NewCampaignPage() {
       const count = result?.users_targeted ?? targeted_ids?.length ?? totalTargetedUsers;
       toast.success(`Notification queued successfully for ${count} recipient(s)!`);
       router.push('/notification_list');
-    } catch (error: any) {
-      const msg = error.response?.data?.message || error.response?.data?.error?.message || 'Failed to create notification';
+    } catch (error) {
+      const msg = apiErrorMessage(error, 'Failed to create notification');
       toast.error(msg);
     } finally {
       setIsSubmitting(false);

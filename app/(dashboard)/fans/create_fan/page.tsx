@@ -1,5 +1,6 @@
 'use client';
 
+import { apiErrorMessage } from '@/lib/api/auth';
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -57,8 +58,8 @@ export default function CreateFanPage() {
       const created = await usersApi.createFan(payload);
       toast.success('Fan created successfully');
       router.push(`/fans/${created.id}`);
-    } catch (error: any) {
-      toast.error(error.response?.data?.error?.message || 'Failed to create fan');
+    } catch (error) {
+      toast.error(apiErrorMessage(error, 'Failed to create fan'));
     } finally {
       setIsLoading(false);
     }

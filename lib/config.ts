@@ -9,7 +9,7 @@ export const config = {
    * Priority: Runtime env var > Build-time env var > Default
    */
   apiBaseUrl: 
-    (typeof window !== 'undefined' && (window as any).__NEXT_PUBLIC_API_BASE_URL__) ||
+    (typeof window !== 'undefined' && (window as Window & { __NEXT_PUBLIC_API_BASE_URL__?: string }).__NEXT_PUBLIC_API_BASE_URL__) ||
     process.env.NEXT_PUBLIC_API_BASE_URL || 
     'https://api.zexy.live',
 } as const;
