@@ -1,6 +1,6 @@
 import { apiClient } from './client';
 
-// Unified auth (same endpoints as the fan + creator apps). Admins: login only, no sign-up.
+// Same single login endpoint as the fan + creator apps. Google only; admins can't sign up.
 export interface TokenData {
   access_token: string;
   refresh_token: string;
@@ -15,18 +15,9 @@ interface Envelope<T> {
 }
 
 export const authApi = {
-  identify: async (username: string): Promise<{ exists: boolean; message: string }> => {
-    const res = await apiClient.post<Envelope<{ exists: boolean; message: string }>>(
-      '/api/v1/auth/identify',
-      { username, app: 'admin' }
-    );
-    return res.data.data;
-  },
-
-  login: async (username: string, pin: string): Promise<TokenData> => {
-    const res = await apiClient.post<Envelope<TokenData>>('/api/v1/auth/login', {
-      username,
-      pin,
+  google: async (idToken: string): Promise<TokenData> => {
+    const res = await apiClient.post<Envelope<TokenData>>('/api/v1/auth/google', {
+      id_token: idToken,
       app: 'admin',
       device_name: 'Admin Web',
     });
@@ -34,7 +25,7 @@ export const authApi = {
   },
 };
 
-/** API errors arrive flat as "AUTH_029 - 401 - Incorrect username or PIN": show only the text. */
+/** API errors arrive flat as "AUTH_004 - 403 - No admin account…": show only the text. */
 export function apiErrorMessage(error: unknown, fallback: string): string {
   const data = (error as { response?: { data?: { message?: string; error?: { message?: string } } } })?.response?.data;
   const flat = data?.message;

@@ -54,8 +54,8 @@ describe('apiClient', () => {
     localStorage.setItem('auth_token', 'adm');
     const onExpired = vi.fn();
     window.addEventListener('session-expired', onExpired);
-    apiClient.defaults.adapter = reply({ message: 'AUTH_001 - 401 - Wrong PIN' }, 401);
-    await expect(apiClient.post('/api/v1/auth/login', {})).rejects.toThrow();
+    apiClient.defaults.adapter = reply({ message: 'AUTH_003 - 401 - Invalid Google token' }, 401);
+    await expect(apiClient.post('/api/v1/auth/google', {})).rejects.toThrow();
     expect(onExpired).not.toHaveBeenCalled();
     expect(localStorage.getItem('auth_token')).toBe('adm');
     window.removeEventListener('session-expired', onExpired);
