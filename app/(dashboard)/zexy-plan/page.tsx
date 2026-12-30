@@ -458,16 +458,6 @@ export default function ZexyPlanPage() {
                   </TableRow>
 
                   <TableRow>
-                    <TableCell className="font-medium">AI Coach / Assistant</TableCell>
-                    <TableCell className="text-center">
-                      <XCircle className="w-4 h-4 mx-auto text-muted-foreground" />
-                    </TableCell>
-                    <TableCell className="text-center bg-primary/5">
-                      <CheckCircle2 className="w-4 h-4 mx-auto text-emerald-500" />
-                    </TableCell>
-                  </TableRow>
-
-                  <TableRow>
                     <TableCell className="font-medium">Custom Profile Themes</TableCell>
                     <TableCell className="text-center">
                       <XCircle className="w-4 h-4 mx-auto text-muted-foreground" />

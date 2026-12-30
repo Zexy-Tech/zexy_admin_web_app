@@ -108,7 +108,7 @@ export default function EditCreatorPage() {
   return (
     <div className="space-y-4">
       <div className="text-sm">
-        <Link href="/campaigns" className="font-medium text-slate-800 hover:text-slate-950">
+        <Link href="/" className="font-medium text-slate-800 hover:text-slate-950">
           Dashboard
         </Link>
         <span className="mx-2 text-slate-500">{'>'}</span>

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 
 interface ConfirmationDialogProps {
@@ -9,6 +10,9 @@ interface ConfirmationDialogProps {
   confirmText?: string;
   cancelText?: string;
   variant?: 'default' | 'destructive';
+  confirmIcon?: string;
+  confirmDisabled?: boolean;
+  children?: ReactNode;
 }
 
 export function ConfirmationDialog({
@@ -20,6 +24,9 @@ export function ConfirmationDialog({
   confirmText = 'Confirm',
   cancelText = 'Cancel',
   variant = 'default',
+  confirmIcon = 'fa-regular fa-trash-can',
+  confirmDisabled = false,
+  children,
 }: ConfirmationDialogProps) {
   if (!open) return null;
 
@@ -54,6 +61,8 @@ export function ConfirmationDialog({
           </p>
         </div>
 
+        {children}
+
         <div className="mt-6 flex items-center justify-between">
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             <i className="fa-solid fa-xmark mr-2 text-sm" aria-hidden="true" />
@@ -61,9 +70,10 @@ export function ConfirmationDialog({
           </Button>
           <Button
             onClick={onConfirm}
+            disabled={confirmDisabled}
             className={variant === 'destructive' ? 'bg-red-600 text-white hover:bg-red-700' : ''}
           >
-            <i className="fa-regular fa-trash-can mr-2 text-sm" aria-hidden="true" />
+            <i className={`${confirmIcon} mr-2 text-sm`} aria-hidden="true" />
             {confirmText}
           </Button>
         </div>

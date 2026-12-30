@@ -3,9 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "local": "export NEXT_PUBLIC_API_BASE_URL=$(bash scripts/get-local-ip.sh) && node scripts/inject-env.js && next dev",
-    "dev": "export NEXT_PUBLIC_API_BASE_URL=https://api.zexy.live && node scripts/inject-env.js && next dev",
-    "build": "node scripts/inject-env.js && next build",
+    "local": "export NEXT_PUBLIC_API_BASE_URL=$(bash scripts/get-local-ip.sh) && next dev",
+    "dev": "export NEXT_PUBLIC_API_BASE_URL=https://api.zexy.live && next dev",
+    "build": "next build",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",

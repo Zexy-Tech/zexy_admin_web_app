@@ -34,7 +34,7 @@ export default function LoginPage() {
       if (data.refresh_token) localStorage.setItem('refresh_token', data.refresh_token);
       if (data.session_token) localStorage.setItem('session_token', data.session_token);
       toast.success('Welcome back!');
-      router.push('/notification_list');
+      router.push('/');
     } catch (error) {
       const code = (error as { code?: string })?.code;
       if (code === 'auth/popup-closed-by-user') toast.info('Google sign-in was cancelled');

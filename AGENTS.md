@@ -81,21 +81,11 @@ npm run build
 
 ### 4. **ENVIRONMENT CONFIGURATION**
 
-**Pattern**: Runtime configuration files (like `env.js`) missing in production builds.
+**Pattern**: `NEXT_PUBLIC_*` values are inlined when the app is built or the dev server starts.
 
 **Prevention Rules**:
-- ✅ If using runtime env injection, ensure build script generates required files
-- ✅ Make runtime scripts non-blocking: use `async` attribute on script tags
-- ✅ Provide fallback values in config files
-- ✅ Test that generated files are created during build
-
-**Example**:
-```json
-// package.json
-"scripts": {
-  "build": "node scripts/inject-env.js && next build"
-}
-```
+- ✅ Read the API address only through `lib/config.ts`
+- ❌ Do not inject it with a script tag: `env.js` used to load after the API client on some page loads, so a local admin talked to production
 
 ---
 
@@ -218,7 +208,6 @@ Before pushing ANY code to production:
 | `Cannot read properties of undefined` | Null/undefined value calling method | Add null checks: `(value || default)` |
 | `Invalid time value` / `RangeError` with dates | Invalid/null date string passed to Date constructor | Validate date strings, use safe formatter helper |
 | `Property does not exist on type` | Missing dependency or wrong import | Install package, check imports |
-| `404 for /env.js` | Build script not generating file | Update build script to generate file |
 | `Type error: Property 'asChild' does not exist` | Using component without proper package | Install correct Radix UI package |
 | API returns data but UI shows empty | Wrong response extraction path | Check API wrapper structure |
 | AUTH_002/AUTH_003/AUTH_008 errors | Expired/invalid token still in localStorage | Implement axios interceptor for auth errors |
@@ -242,11 +231,6 @@ Before pushing ANY code to production:
 - **Issue**: `@radix-ui/react-alert-dialog` not in package.json
 - **Fix**: Installed package and committed lock files
 - **Prevention**: Verify dependencies when creating new UI components
-
-### 2025-05-03: Build Script Missing env.js Generation
-- **Issue**: Production build didn't generate runtime config file
-- **Fix**: Updated build script to run inject-env.js before next build
-- **Prevention**: Test production builds locally before deploying
 
 ### 2025-05-03: Automatic Logout on Authentication Errors
 - **Issue**: Users with expired/invalid tokens received AUTH_002 errors but remained "logged in"
