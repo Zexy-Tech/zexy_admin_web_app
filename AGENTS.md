@@ -177,18 +177,37 @@ useEffect(() => {
 
 ---
 
+### 9. **AUTOMATED TESTING & REGRESSION VERIFICATION**
+
+**Pattern**: Code changes fix or add one feature while silently breaking existing API mappers, auth/session handling, or UI flows.
+
+**Mandatory Rules**:
+- ✅ Whenever you make any code change, always create or update automated test scripts (in `__tests__/` using Vitest + Testing Library) to verify that the new or changed behavior works correctly and does not break existing functionality.
+- ✅ Never assume existing functionality is unaffected: identify impacted components, API modules (`lib/api/`), hooks, routes, and backend request/response contracts (e.g., `zexy_api` schemas).
+- ✅ Run regression, unit, and integration checks (`npm test`, `npx tsc --noEmit`, `npm run lint`, and `npm run build` for significant or build-impacting changes; plus E2E verification where applicable) after your final edit.
+- ✅ Fix any failing tests or type/lint/build errors and rerun until everything passes cleanly before reporting completion.
+- ✅ Keep tests reusable, deterministic, and focused on real contract/behavior assertions (not mock-only tests that mask bugs or duplicate broken behavior).
+
+**Commands to run**:
+```bash
+npm test && npx tsc --noEmit && npm run lint && npm run build
+```
+
+---
+
 ## Pre-Push Checklist
 
 Before pushing ANY code to production:
 
-1. ✅ Run `npm run build` locally and ensure it succeeds
-2. ✅ Check for TypeScript errors: `npx tsc --noEmit`
-3. ✅ Test critical user flows in dev mode
-4. ✅ Verify all dependencies are in `package.json`
-5. ✅ Review git diff for unintended changes
-6. ✅ Commit with descriptive message
-7. ✅ Push to GitHub: `git push origin main`
-8. ✅ Monitor deployment logs for errors
+1. ✅ Run `npm test` (`vitest run`) and ensure all unit/regression tests pass
+2. ✅ Run `npm run lint` and `npx tsc --noEmit` with zero errors
+3. ✅ Run `npm run build` locally and ensure it succeeds
+4. ✅ Test critical user flows in dev mode
+5. ✅ Verify all dependencies are in `package.json`
+6. ✅ Review git diff for unintended changes
+7. ✅ Commit with descriptive message
+8. ✅ Push to GitHub: `git push origin main`
+9. ✅ Monitor deployment logs for errors
 
 ---
 
