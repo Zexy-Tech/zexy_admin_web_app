@@ -86,7 +86,7 @@ export default function FansPage() {
   return (
     <div className="space-y-6">
       <div className="text-sm">
-        <Link href="/campaigns" className="font-medium text-slate-800 hover:text-slate-950">
+        <Link href="/" className="font-medium text-slate-800 hover:text-slate-950">
           Dashboard
         </Link>
         <span className="mx-2">{'>'}</span>
@@ -99,7 +99,7 @@ export default function FansPage() {
             <div className="absolute left-0">
               <Button
                 variant="outline"
-                onClick={() => router.push('/campaigns')}
+                onClick={() => router.push('/')}
                 className="h-8 rounded-full border-slate-200 px-3 text-xs"
                 title="Back"
               >

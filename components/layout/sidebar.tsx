@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Megaphone, Video, Heart, Crown } from 'lucide-react';
+import { LayoutDashboard, Megaphone, Video, Heart, Crown, Wallet, LifeBuoy } from 'lucide-react';
 import { Logo } from '@/components/logo';
 import { cn } from '@/lib/utils';
 
@@ -11,6 +11,8 @@ const navigation = [
   { name: 'Notification', href: '/notification_list', icon: Megaphone },
   { name: 'Creators', href: '/creators', icon: Video },
   { name: 'Fans', href: '/fans', icon: Heart },
+  { name: 'Payouts', href: '/payouts', icon: Wallet },
+  { name: 'Support', href: '/support', icon: LifeBuoy },
   { name: 'Zexy Plan', href: '/zexy-plan', icon: Crown },
 ];
 

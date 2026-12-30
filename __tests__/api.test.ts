@@ -42,7 +42,7 @@ describe('apiClient', () => {
     localStorage.setItem('auth_user', '{}');
     const onExpired = vi.fn();
     window.addEventListener('session-expired', onExpired);
-    apiClient.defaults.adapter = reply({ error: { code: 'AUTH_003', message: 'Token expired' } }, 401);
+    apiClient.defaults.adapter = reply({ success: false, message: 'AUTH_003 - 401 - Token expired' }, 401);
     await expect(apiClient.get('/api/v1/admin/fans')).rejects.toThrow();
     expect(onExpired).toHaveBeenCalledOnce();
     expect((onExpired.mock.calls[0][0] as CustomEvent).detail).toEqual({ code: 'AUTH_003', message: 'Token expired' });

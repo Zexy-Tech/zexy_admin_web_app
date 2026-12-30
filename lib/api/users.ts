@@ -2,7 +2,7 @@ import { apiClient } from './client';
 
 export interface User {
   id: number;
-  mobile: string;
+  mobile: string | null;
   username: string | null;
   name: string | null;
   city?: string | null;

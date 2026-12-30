@@ -37,8 +37,6 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <head>
-        {/* Runtime environment configuration - non-blocking */}
-        <script src="/env.js" async />
         <link
           rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
