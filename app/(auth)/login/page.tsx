@@ -31,8 +31,6 @@ export default function LoginPage() {
     try {
       const data = await authApi.google(await signInWithGoogle());
       login(data.access_token, { id: '', role: data.role || 'admin' });
-      if (data.refresh_token) localStorage.setItem('refresh_token', data.refresh_token);
-      if (data.session_token) localStorage.setItem('session_token', data.session_token);
       toast.success('Welcome back!');
       router.push('/');
     } catch (error) {

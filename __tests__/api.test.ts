@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { AxiosAdapter, InternalAxiosRequestConfig } from 'axios';
+import axios, { AxiosError, type AxiosAdapter, type InternalAxiosRequestConfig } from 'axios';
 import { apiClient } from '@/lib/api/client';
+import { getAccessToken, setAccessToken } from '@/lib/session';
 import { apiErrorMessage } from '@/lib/api/auth';
 import { campaignsApi } from '@/lib/api/campaigns';
 import { usersApi } from '@/lib/api/users';
@@ -14,8 +15,8 @@ const reply = (data: unknown, status = 200): AxiosAdapter => async (config) => {
   return { data, status, statusText: 'OK', headers: {}, config };
 };
 
-beforeEach(() => { seen = undefined; localStorage.clear(); });
-afterEach(() => vi.useRealTimers());
+beforeEach(() => { seen = undefined; localStorage.clear(); setAccessToken(null); });
+afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); });
 
 describe('apiErrorMessage', () => {
   it('reads the flat "CODE - status - message" format', () => {
@@ -29,35 +30,50 @@ describe('apiErrorMessage', () => {
 });
 
 describe('apiClient', () => {
-  it('sends the stored admin token', async () => {
-    localStorage.setItem('auth_token', 'adm');
+  it('sends the admin token', async () => {
+    setAccessToken('adm');
     apiClient.defaults.adapter = reply({ success: true, data: {} });
     await apiClient.get('/api/v1/admin/fans');
     expect(seen?.headers.Authorization).toBe('Bearer adm');
   });
 
-  it('a 401 clears the session, announces it and redirects to login', async () => {
+  it('a refused refresh clears the session and announces it once', async () => {
     vi.useFakeTimers();
-    localStorage.setItem('auth_token', 'adm');
+    setAccessToken('adm');
     localStorage.setItem('auth_user', '{}');
     const onExpired = vi.fn();
     window.addEventListener('session-expired', onExpired);
-    apiClient.defaults.adapter = reply({ success: false, message: 'AUTH_003 - 401 - Token expired' }, 401);
-    await expect(apiClient.get('/api/v1/admin/fans')).rejects.toThrow();
+    apiClient.defaults.adapter = reply({ success: false, message: 'AUTH_003 - 401 - Invalid token' }, 401);
+    vi.spyOn(axios, 'post').mockRejectedValue(new AxiosError('x', undefined, undefined, undefined, {
+      status: 401, data: { message: 'AUTH_003 - 401 - Token expired' }, statusText: '', headers: {}, config: {} as InternalAxiosRequestConfig,
+    }));
+    await Promise.allSettled([apiClient.get('/api/v1/admin/fans'), apiClient.get('/api/v1/admin/creators')]);
     expect(onExpired).toHaveBeenCalledOnce();
     expect((onExpired.mock.calls[0][0] as CustomEvent).detail).toEqual({ code: 'AUTH_003', message: 'Token expired' });
-    expect(localStorage.getItem('auth_token')).toBeNull();
+    expect(localStorage.getItem('auth_user')).toBeNull();
+    expect(getAccessToken()).toBeNull();
     window.removeEventListener('session-expired', onExpired);
   });
 
+  it('an expired token is renewed once and the requests are retried', async () => {
+    setAccessToken('old');
+    localStorage.setItem('auth_user', '{}');
+    const post = vi.spyOn(axios, 'post').mockResolvedValue({ data: { data: { access_token: 'new' } } });
+    apiClient.defaults.adapter = (config) =>
+      reply({ success: true }, config.headers.Authorization === 'Bearer new' ? 200 : 401)(config);
+    const all = await Promise.all([apiClient.get('/a'), apiClient.get('/b')]);
+    expect(all.map((r) => r.status)).toEqual([200, 200]);
+    expect(post).toHaveBeenCalledTimes(1);
+  });
+
   it('a failed login (auth endpoint) does not log the admin out', async () => {
-    localStorage.setItem('auth_token', 'adm');
+    setAccessToken('adm');
     const onExpired = vi.fn();
     window.addEventListener('session-expired', onExpired);
     apiClient.defaults.adapter = reply({ message: 'AUTH_003 - 401 - Invalid Google token' }, 401);
     await expect(apiClient.post('/api/v1/auth/google', {})).rejects.toThrow();
     expect(onExpired).not.toHaveBeenCalled();
-    expect(localStorage.getItem('auth_token')).toBe('adm');
+    expect(getAccessToken()).toBe('adm');
     window.removeEventListener('session-expired', onExpired);
   });
 });

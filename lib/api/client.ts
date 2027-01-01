@@ -1,5 +1,6 @@
-import axios from 'axios';
+import axios, { type AxiosError } from 'axios';
 import { config } from '@/lib/config';
+import { clearSession, getAccessToken, hasLogin, isRefused, refreshAccessToken } from '@/lib/session';
 
 // Authentication error codes that should trigger logout
 const AUTH_ERROR_CODES = ['AUTH_002', 'AUTH_003', 'AUTH_004', 'AUTH_005', 'AUTH_008'];
@@ -12,64 +13,50 @@ export const apiClient = axios.create({
   },
 });
 
-// Request interceptor to add auth token
-apiClient.interceptors.request.use(
-  (config) => {
-    // Get token from localStorage
-    if (typeof window !== 'undefined') {
-      const token = localStorage.getItem('auth_token');
-      if (token) {
-        config.headers.Authorization = `Bearer ${token}`;
-      }
-    }
-    return config;
-  },
-  (error) => {
-    return Promise.reject(error);
-  }
-);
+// Login and refresh answer for themselves: a 401 there must not start another refresh or the redirect below.
+const isAuthCall = (url?: string) => !!url?.includes('/api/v1/auth/');
 
-// Response interceptor for error handling
+apiClient.interceptors.request.use(async (config) => {
+  if (typeof window !== 'undefined' && !isAuthCall(config.url)) {
+    // After a page load the token is gone from memory: get a new one before the first request
+    const token = getAccessToken() ?? (hasLogin() ? await refreshAccessToken().catch(onRefreshError) : null);
+    if (token) config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
+function onRefreshError(error: unknown): never {
+  if (isRefused(error)) endSession((error as AxiosError<{ message?: string }>).response?.data?.message);
+  throw error;
+}
+
+/** `flat` is the API's "CODE - STATUS - text". SessionExpiryModal shows the text before the redirect. */
+function endSession(flat = '') {
+  if (!hasLogin()) return; // parallel requests fail together: announce it once
+  const [code, , ...text] = flat.split(' - ');
+  clearSession();
+  window.dispatchEvent(new CustomEvent('session-expired', {
+    detail: { code, message: text.join(' - ') || 'Your session has expired' },
+  }));
+  setTimeout(() => {
+    window.location.href = '/login';
+  }, 2000);
+}
+
 apiClient.interceptors.response.use(
   (response) => response,
-  (error) => {
-    if (typeof window === 'undefined') {
-      return Promise.reject(error);
-    }
+  async (error) => {
+    const request = error.config;
+    if (typeof window === 'undefined' || isAuthCall(request?.url)) return Promise.reject(error);
 
-    // Flat format: "CODE - STATUS - text"
-    const [errorCode, , ...text] = String(error.response?.data?.message ?? '').split(' - ');
     const status = error.response?.status;
-
-    // Login form errors (wrong password etc.) must not trigger the session-expired redirect.
-    if (String(error.config?.url || '').includes('/api/v1/auth/')) {
-      return Promise.reject(error);
+    const message = String(error.response?.data?.message ?? '');
+    if (status === 401 && !request._retry && hasLogin()) {
+      request._retry = true;
+      await refreshAccessToken().catch(onRefreshError);
+      return apiClient(request); // the request interceptor adds the new token
     }
-
-    // Check for authentication errors that require logout
-    const shouldLogout = 
-      status === 401 || (status === 403 && AUTH_ERROR_CODES.includes(errorCode));
-
-    if (shouldLogout) {
-      // Dispatch custom event for session expiry
-      const event = new CustomEvent('session-expired', {
-        detail: {
-          code: errorCode,
-          message: text.join(' - ') || 'Your session has expired',
-        },
-      });
-      window.dispatchEvent(event);
-
-      // Clear auth data
-      localStorage.removeItem('auth_token');
-      localStorage.removeItem('auth_user');
-
-      // Redirect to login after a brief delay to show the modal
-      setTimeout(() => {
-        window.location.href = '/login';
-      }, 2000);
-    }
-
+    if (status === 401 || (status === 403 && AUTH_ERROR_CODES.includes(message.split(' - ')[0]))) endSession(message);
     return Promise.reject(error);
   }
 );

@@ -2,11 +2,12 @@
 
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
+import { authApi } from '@/lib/api/auth';
+import { clearSession, setAccessToken } from '@/lib/session';
 import type { User } from '@/types/auth';
 
 interface AuthContextType {
   user: User | null;
-  token: string | null;
   isAuthenticated: boolean;
   login: (token: string, user: User) => void;
   logout: () => void;
@@ -17,28 +18,19 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  const [token, setToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const router = useRouter();
 
   useEffect(() => {
-    // Check for existing token on mount
-    const storedToken = localStorage.getItem('auth_token');
+    // Show the cached user at once; the first request gets a fresh access token (lib/api/client.ts)
     const storedUser = localStorage.getItem('auth_user');
-
-    if (storedToken && storedUser) {
-      setToken(storedToken);
-      setUser(JSON.parse(storedUser));
-    }
+    if (storedUser) setUser(JSON.parse(storedUser));
     setIsLoading(false);
   }, []);
 
   useEffect(() => {
     // Listen for session expiry events from axios interceptor
-    const handleSessionExpired = () => {
-      setToken(null);
-      setUser(null);
-    };
+    const handleSessionExpired = () => setUser(null);
 
     window.addEventListener('session-expired', handleSessionExpired);
 
@@ -47,17 +39,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const login = (newToken: string, newUser: User) => {
-    localStorage.setItem('auth_token', newToken);
+  const login = (accessToken: string, newUser: User) => {
+    setAccessToken(accessToken);
     localStorage.setItem('auth_user', JSON.stringify(newUser));
-    setToken(newToken);
     setUser(newUser);
   };
 
-  const logout = () => {
-    localStorage.removeItem('auth_token');
-    localStorage.removeItem('auth_user');
-    setToken(null);
+  const logout = async () => {
+    await authApi.logout().catch(() => {}); // log out here even when the server can't be reached
+    clearSession();
     setUser(null);
     router.push('/login');
   };
@@ -66,8 +56,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     <AuthContext.Provider
       value={{
         user,
-        token,
-        isAuthenticated: !!token,
+        isAuthenticated: !!user,
         login,
         logout,
         isLoading,
