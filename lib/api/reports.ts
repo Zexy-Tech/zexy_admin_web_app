@@ -11,6 +11,7 @@ export interface Report {
   reason: string;
   details?: string | null;
   status: ReportStatus;
+  urgent?: boolean;
   created_at: string;
   resolved_at?: string | null;
   reporter_uid: number;

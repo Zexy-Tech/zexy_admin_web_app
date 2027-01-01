@@ -215,9 +215,10 @@ export default function ReportsPage() {
                         )}
                       </TableCell>
                       <TableCell className="max-w-64 whitespace-normal px-4">
-                        <div className={r.reason === 'minor_safety' ? 'font-semibold text-red-600' : ''}>
+                        <div className={r.urgent ? 'font-semibold text-red-600' : ''}>
                           {REASONS[r.reason] ?? r.reason}
                         </div>
+                        {r.urgent && <div className="text-xs text-red-600">Act within 2 hours</div>}
                         {r.details && (
                           <div className="mt-1 break-words text-xs text-slate-500">{r.details}</div>
                         )}
