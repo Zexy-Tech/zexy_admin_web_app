@@ -67,6 +67,20 @@ const ACTIONS: Record<ReportAction, { button: string; title: string; description
   },
 };
 
+/** Who it is, linked to their page, and whether they are a fan or a creator. */
+function Person({ uid, name, role }: { uid: number; name?: string | null; role?: string }) {
+  const label = name || `User #${uid}`;
+  if (role !== 'creator' && role !== 'fan') return <span className="font-medium">{label}</span>;
+  return (
+    <>
+      <Link href={`/${role}s/${uid}`} className="font-medium hover:underline">
+        {label}
+      </Link>
+      <div className="text-xs text-slate-500">{role === 'creator' ? 'Creator' : 'Fan'}</div>
+    </>
+  );
+}
+
 const formatDate = (value?: string | null) => {
   const date = new Date(value ?? '');
   return isNaN(date.getTime()) ? '-' : format(date, 'd MMM yyyy, h:mm a');
@@ -185,13 +199,8 @@ export default function ReportsPage() {
                   {reports.map((r) => (
                     <TableRow key={r.id} className="border-slate-100 text-center text-slate-700">
                       <TableCell className="max-w-64 whitespace-normal px-4">
-                        <Link
-                          href={`/${r.reported_role === 'creator' ? 'creators' : 'fans'}/${r.reported_uid}`}
-                          className="font-medium hover:underline"
-                        >
-                          {r.reported_name || `User #${r.reported_uid}`}
-                        </Link>
-                        {r.target_type === 'content' ? (
+                        <Person uid={r.reported_uid} name={r.reported_name} role={r.reported_role} />
+                        {r.target_type === 'content' && (
                           <div className="mt-1 text-xs text-slate-500">
                             <div>Post: {r.content_title || `#${r.target_id}`}</div>
                             {r.content_description && (
@@ -210,8 +219,6 @@ export default function ReportsPage() {
                               </a>
                             ))}
                           </div>
-                        ) : (
-                          <div className="text-xs text-slate-500">Account</div>
                         )}
                       </TableCell>
                       <TableCell className="max-w-64 whitespace-normal px-4">
@@ -223,8 +230,8 @@ export default function ReportsPage() {
                           <div className="mt-1 break-words text-xs text-slate-500">{r.details}</div>
                         )}
                       </TableCell>
-                      <TableCell className="px-4 text-xs">
-                        {r.reporter_name || `User #${r.reporter_uid}`}
+                      <TableCell className="px-4">
+                        <Person uid={r.reporter_uid} name={r.reporter_name} role={r.reporter_role} />
                       </TableCell>
                       <TableCell className="px-4 text-xs">{formatDate(r.created_at)}</TableCell>
                       <TableCell className="px-4">

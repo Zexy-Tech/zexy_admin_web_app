@@ -16,6 +16,7 @@ export interface Report {
   resolved_at?: string | null;
   reporter_uid: number;
   reporter_name?: string | null;
+  reporter_role?: string;
   reported_uid: number;
   reported_name?: string | null;
   reported_role: string;
